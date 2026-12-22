@@ -32,25 +32,39 @@ project(pinpico C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
-
+include(${CMAKE_CURRENT_LIST_DIR}/FreeRTOS-Kernel/portable/ThirdParty/GCC/RP2350_ARM_NTZ/FreeRTOS_Kernel_import.cmake)
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(pinpico pinpico.cpp )
+add_executable(pinpico pinpico.cpp 
+usb_descriptors.c)
 add_subdirectory(lib/Coil)
 add_subdirectory(lib/Switch)
+add_subdirectory(lib/LISY)
+add_subdirectory(lib/Pinball)
 pico_set_program_name(pinpico "pinpico")
 pico_set_program_version(pinpico "0.1")
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(pinpico 0)
-pico_enable_stdio_usb(pinpico 1)
+pico_enable_stdio_usb(pinpico 0)
 
 # Add the standard library to the build
 target_link_libraries(pinpico
         pico_stdlib
         Coil
         Switch
-        hardware_i2c)
+        hardware_i2c
+        LISY
+        Pinball
+         pico_stdlib
+    pico_unique_id
+    tinyusb_device
+    tinyusb_board
+    pico_multicore
+    FreeRTOS-Kernel
+    
+    FreeRTOS-Kernel-Heap4
+)
 
 # Add the standard include files to the build
 target_include_directories(pinpico PRIVATE

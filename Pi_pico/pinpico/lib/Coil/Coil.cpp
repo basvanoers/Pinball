@@ -25,25 +25,36 @@ void Coil::turn_on_full_power()
     
     
 }
+void Coil::pulse()
+{
+    gpio_put(gpio_en,1);
+    solenoidStartTime = time_us_64();
+    IS_ACTIVE =true;
+    turn_on_full_power();
+    soort_activatie = PULSE;
+}
 void Coil::turn_on()
 {
     gpio_put(gpio_en,1);
     solenoidStartTime = time_us_64();
     IS_ACTIVE =true;
     turn_on_full_power();
+    soort_activatie = TURN_ON;
 }
-void Coil::turn_on_update()
+void Coil::update()
 {
-    
-
-    
-        if (time_us_64() - solenoidStartTime >= 200000) {
+        if ((soort_activatie == 2 )&&(time_us_64() - solenoidStartTime >= 500000)) {
             set_power(3000);
             
+            
         }
-    
-
-
+        else if ((soort_activatie == 1)&&(time_us_64()- solenoidStartTime >= (Pulse_time_ms*1000)))
+        {
+            gpio_put(gpio_en,0);
+            IS_ACTIVE=false; 
+            pwm_set_chan_level(slice,channel,0);
+            soort_activatie = GEEN;
+        }
 }
 void Coil::set_power(int power)
 {
@@ -58,4 +69,5 @@ void Coil::turn_off()
     gpio_put(gpio_en,0);
     IS_ACTIVE=false; 
     pwm_set_chan_level(slice,channel,0);
+    soort_activatie = GEEN;
 }
